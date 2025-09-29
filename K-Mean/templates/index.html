@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dự đoán Phân Khúc Khách Hàng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-lg">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">📊 Dự đoán Phân Khúc Khách Hàng</h1>
+        <form id="predict-form" class="space-y-4">
+            <div>
+                <label class="block text-gray-700 font-medium mb-2" for="gender">Giới tính:</label>
+                <select id="gender" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="Male">Nam</option>
+                    <option value="Female">Nữ</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700 font-medium mb-2" for="age">Tuổi:</label>
+                <input type="number" id="age" min="0" required 
+                       class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="VD: 30">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-medium mb-2" for="income">Thu nhập hàng năm (USD):</label>
+                <input type="number" id="income" min="0" required 
+                       class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="VD: 50000">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-medium mb-2" for="spending">Điểm chi tiêu (1-100):</label>
+                <input type="number" id="spending" min="1" max="100" required 
+                       class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="VD: 75">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-medium mb-2" for="profession">Nghề nghiệp:</label>
+                <select id="profession" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="Student">Sinh viên</option>
+                    <option value="Engineer">Kỹ sư</option>
+                    <option value="Doctor">Bác sĩ</option>
+                    <option value="Artist">Nghệ sĩ</option>
+                    <option value="Other">Khác</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-gray-700 font-medium mb-2" for="experience">Kinh nghiệm làm việc (năm):</label>
+                <input type="number" id="experience" min="0" required 
+                       class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="VD: 5">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-medium mb-2" for="family">Kích thước gia đình:</label>
+                <input type="number" id="family" min="1" required 
+                       class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="VD: 4">
+            </div>
+            <button type="submit" 
+                    class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition duration-200 disabled:opacity-60">
+                🔍 Dự đoán
+            </button>
+        </form>
+        <div id="error" class="hidden text-sm text-red-600 bg-red-50 p-3 rounded-md mt-4"></div>
+        <div id="result" class="mt-6 hidden">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Kết quả dự đoán:</h2>
+            <div class="bg-gray-50 p-4 rounded-md">
+                <p id="result-text" class="text-lg font-medium text-blue-600"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predict-form');
+        const errorBox = document.getElementById('error');
+        const resultBox = document.getElementById('result');
+        const resultText = document.getElementById('result-text');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorBox.classList.add('hidden');
+            resultBox.classList.add('hidden');
+
+            const data = {
+                Gender: document.getElementById("gender").value,
+                Age: parseInt(document.getElementById("age").value),
+                AnnualIncome: parseInt(document.getElementById("income").value),
+                SpendingScore: parseInt(document.getElementById("spending").value),
+                Profession: document.getElementById("profession").value,
+                WorkExperience: parseInt(document.getElementById("experience").value),
+                FamilySize: parseInt(document.getElementById("family").value)
+            };
+
+            // Kiểm tra dữ liệu đầu vào
+            if (isNaN(data.Age) || data.Age < 0) {
+                errorBox.textContent = "Tuổi phải là một số không âm.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (isNaN(data.AnnualIncome) || data.AnnualIncome < 0) {
+                errorBox.textContent = "Thu nhập hàng năm phải là một số không âm.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (isNaN(data.SpendingScore) || data.SpendingScore < 1 || data.SpendingScore > 100) {
+                errorBox.textContent = "Điểm chi tiêu phải nằm trong khoảng 1 đến 100.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (isNaN(data.WorkExperience) || data.WorkExperience < 0) {
+                errorBox.textContent = "Kinh nghiệm làm việc phải là một số không âm.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (isNaN(data.FamilySize) || data.FamilySize < 1) {
+                errorBox.textContent = "Kích thước gia đình phải là một số lớn hơn hoặc bằng 1.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch("http://127.0.0.1:5000/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error ${response.status}`);
+                }
+
+                const result = await response.json();
+                resultBox.classList.remove('hidden');
+                if (result.error) {
+                    errorBox.textContent = result.error;
+                    errorBox.classList.remove('hidden');
+                } else {
+                    resultText.textContent = `📈 Phân khúc: ${result.segment} (Cluster: ${result.cluster})`;
+                }
+            } catch (err) {
+                errorBox.textContent = `Lỗi khi gọi API: ${err.message}`;
+                errorBox.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
